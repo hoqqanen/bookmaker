@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmaker</title>
+<meta name="description" content="Turn EPUBs and PDFs into print-ready booklets, entirely in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 7 4 4v21l12 3 12-3V4z' fill='%23235c50'/><path d='M16 7v21' stroke='%23fff' stroke-width='2' stroke-dasharray='3 2.5'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<aside id="library" aria-label="Library">
+  <header>
+    <h1>Bookmaker</h1>
+    <button id="add" type="button">Add books</button>
+  </header>
+  <ul id="items"></ul>
+  <p class="private">Books are processed and kept in this browser. Nothing is uploaded.</p>
+</aside>
+
+<main>
+  <div id="toolbar" hidden>
+    <div id="heading"><h2 id="title"></h2><p id="status" role="status"></p></div>
+    <div class="segmented" role="group" aria-label="View">
+      <button type="button" data-view="imposed">Imposed</button>
+      <button type="button" data-view="flat">Reading copy</button>
+    </div>
+    <button id="print" type="button">Print</button>
+    <button id="download" type="button">Download</button>
+    <button id="toggle" type="button" aria-controls="inspector">Settings</button>
+  </div>
+  <section id="preview" tabindex="0" aria-label="Preview"></section>
+  <section id="empty">
+    <div>
+      <h2>Drop an EPUB or PDF here</h2>
+      <p>EPUBs are typeset, then laid out in signatures. PDFs go straight to signatures. Print, fold, and bind.</p>
+      <button id="choose" type="button" class="primary">Choose files</button>
+    </div>
+  </section>
+</main>
+
+<aside id="inspector" aria-label="Book settings" hidden></aside>
+
+<input id="files" type="file" accept=".epub,.pdf,application/epub+zip,application/pdf" multiple hidden>
+<input id="font-file" type="file" accept=".ttf,.otf,.ttc" multiple hidden>
+
+<dialog id="fonts" aria-labelledby="fonts-title">
+  <form method="dialog">
+    <h2 id="fonts-title">Fonts on this computer</h2>
+    <input id="font-search" type="search" placeholder="Search" aria-label="Search fonts">
+    <ul id="font-list"></ul>
+    <footer><button value="cancel">Cancel</button></footer>
+  </form>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h2 id="confirm-title"></h2>
+    <p>This removes the book and its PDFs from this browser. Your original file isn't touched.</p>
+    <footer><button value="cancel">Cancel</button><button value="ok" class="danger">Delete</button></footer>
+  </form>
+</dialog>
+<div id="drop" hidden></div>
+</body>
+</html>

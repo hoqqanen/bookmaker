@@ -1,0 +1,25 @@
+[package]
+name = "bookmaker-pdf"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Parsing, page -> form XObject extraction, and preview rasterisation.
+hayro = "0.10"
+hayro-write = "0.10"
+# In-place edits of an existing PDF (crop boxes, recoloured images).
+lopdf = { version = "0.48", default-features = false }
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+jpeg-encoder = "0.7"
+flate2 = "1"
+serde.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen.workspace = true
+serde_json.workspace = true
+console_error_panic_hook.workspace = true
+lopdf = { version = "0.48", default-features = false, features = ["wasm_js"] }
