@@ -122,6 +122,8 @@ async function startNext() {
   };
   worker.onerror = () => worker.onmessage({ data: { error: "The builder couldn't start. Reload the page and try again." } });
   worker.postMessage({
+    // Fonts live beside the page, outside the versioned script folder.
+    fontsUrl: new URL("fonts/", document.baseURI).href,
     kind: item.kind, source, typeset: item.typeset, impose: item.impose, adjust: adjustments(item),
     ...(item.kind === "epub" ? fonts.forBuild(item.typeset.fontFamily) : {}),
   });
@@ -364,6 +366,9 @@ addEventListener("drop", (event) => {
 });
 
 // ---- Start ----
+
+const version = document.querySelector("meta[name=version]")?.content;
+$("version").textContent = version ? `Version ${version}` : "Development build";
 
 try {
   await fonts.loaded;

@@ -1,4 +1,4 @@
-@font-face { font-family: "Bookmaker Serif"; src: url(fonts/Baskervville.ttf); font-weight: 400 700; }
+@font-face { font-family: "Bookmaker Serif"; src: url(../../fonts/Baskervville.ttf); font-weight: 400 700; }
 
 :root {
   color-scheme: light dark;

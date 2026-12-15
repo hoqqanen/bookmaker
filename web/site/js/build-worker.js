@@ -1,10 +1,8 @@
 // Runs one build from start to finish. A fresh worker per build means a
 // build can be cancelled by terminating it, and its memory is all released.
 
-const FONTS = new URL("../fonts/", import.meta.url);
-
-async function loadFont(fonts, name) {
-  const response = await fetch(new URL(name, FONTS));
+async function loadFont(fonts, name, base) {
+  const response = await fetch(new URL(name, base));
   if (!response.ok) throw new Error(`Couldn't load the font ${name}. Check your connection and try again.`);
   return fonts.add(new Uint8Array(await response.arrayBuffer()));
 }
@@ -24,7 +22,7 @@ async function typeset(job, source, stage) {
   }
   const names = [...job.fontFiles];
   if (book.cjk) names.push(`NotoSerif${book.cjk}-Regular.otf`, `NotoSerif${book.cjk}-Bold.otf`);
-  await Promise.all(names.map((name) => loadFont(fonts, name)));
+  await Promise.all(names.map((name) => loadFont(fonts, name, job.fontsUrl)));
 
   stage("Typesetting");
   const out = book.typeset(fonts, JSON.stringify(settings));

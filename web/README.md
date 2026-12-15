@@ -45,3 +45,6 @@ The live site is GitHub Pages, serving `docs/` on `main`. To update it:
 
     ./publish-pages.sh    # builds, then replaces ../docs
     git add ../docs && git commit -m "Update site" && git push
+
+The sidebar shows the build's version (a content hash and build time); once it
+matches what `publish-pages.sh` printed, the new release is live.
