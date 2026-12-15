@@ -52,6 +52,7 @@ pub fn convert(epub: &Epub, settings: &TypesetSettings, cjk: Option<&str>) -> Re
             out: String::new(),
             pending: vec![],
             placed: HashSet::new(),
+            in_link: 0,
             at_space: true,
             has_text: false,
             pictures: 0,
@@ -258,6 +259,9 @@ struct Converter<'a> {
     pending: Vec<String>,
     /// Targets already claimed; a label may only occur once.
     placed: HashSet<String>,
+    /// How many links we're inside. Typst drops the body of a link it can't
+    /// resolve yet, so an anchor inside one could never be found.
+    in_link: usize,
     at_space: bool,
     /// Whether the paragraph being written has any text, and how many images.
     has_text: bool,
@@ -639,13 +643,17 @@ impl<'a> Converter<'a> {
                 };
                 let link = if name == "a" { self.link(element) } else { None };
                 if link.is_some() || !open.is_empty() {
-                    // Anchors must come before the wrapper, not inside. Typst
-                    // drops the body of a link it can't resolve yet, so two
-                    // notes linking to each other would never appear; and it
-                    // flattens superscripts to use the font's own glyphs.
+                    // Anchors go before the wrapper, never inside: see
+                    // `in_link`. Typst also flattens superscripts to use the
+                    // font's own glyphs, which would drop them.
                     self.skipped_ids(element);
-                    self.flush_anchors();
+                    if self.in_link == 0 {
+                        let anchors = self.take_anchors();
+                        self.out.push_str(&anchors);
+                    }
                 }
+                let linked = usize::from(link.is_some());
+                self.in_link += linked;
                 self.wrapped(link.as_deref().unwrap_or(""), if link.is_some() { "];" } else { "" }, |c| {
                     c.wrapped(open, close, |c| {
                         c.styled(context.style, style, |c| {
@@ -655,6 +663,7 @@ impl<'a> Converter<'a> {
                         })
                     })
                 });
+                self.in_link -= linked;
             }
         }
     }
@@ -701,7 +710,7 @@ impl<'a> Converter<'a> {
 
     /// Put targets found mid-paragraph right where they are.
     fn flush_anchors(&mut self) {
-        if !self.pending.is_empty() && self.has_text {
+        if !self.pending.is_empty() && self.has_text && self.in_link == 0 {
             let anchors = self.take_anchors();
             self.out.push_str(&anchors);
         }

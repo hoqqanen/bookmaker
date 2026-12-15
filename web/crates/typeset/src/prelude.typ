@@ -6,7 +6,10 @@
   body,
 )
 #let anchor(name) = [#metadata(none)#label(name)]
-#let goto(name, body) = link(label(name), body)
+// Links render as plain text until their target exists. Typst drops the body
+// of a link it can't resolve, so a target inside that body would never appear.
+#let resolved(name) = query(label(name)).len() > 0
+#let goto(name, body) = context if resolved(name) { link(label(name), body) } else { body }
 #let styled(italic: auto, bold: auto, caps: auto, body) = {
   set text(style: if italic { "italic" } else { "normal" }) if italic != auto
   set text(weight: if bold { "bold" } else { "regular" }) if bold != auto
@@ -23,7 +26,7 @@
   base
 })
 
-#let folio(target) = context numbering(folio-style, counter(page).at(label(target)).first())
+#let folio(target) = context if resolved(target) { numbering(folio-style, counter(page).at(label(target)).first()) }
 #let toc-entry(depth, target, title) = block(
   above: 0.35em + line-gap,
   below: 0.35em + line-gap,
@@ -31,7 +34,7 @@
   {
     set par(first-line-indent: 0pt, justify: false)
     if target == none { strong(title) } else {
-      link(label(target), grid(
+      goto(target, grid(
         columns: (1fr, auto),
         column-gutter: 0.35em,
         align: (left, right + bottom),
